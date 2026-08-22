@@ -7,25 +7,35 @@ license = "Apache-2.0"
 keywords = ["ssi", "did", "cheqd"]
 categories = ["web-programming::http-client"]
 description = "DID Resolver Rust implementation for did:cheqd method, using the ssi crate and Cheqd GRPC APIs"
-rust-version = "1.87"
+rust-version = "1.88"
+
+[features]
+# tonic 0.14 no longer hard-wires a rustls `CryptoProvider`: the backend is a
+# feature choice. `ring` stays the default so this is a drop-in upgrade, but a
+# consumer whose process already installs `aws-lc-rs` (via reqwest, kube,
+# jsonwebtoken, ...) can select `tls-aws-lc` instead and avoid linking both
+# providers -- which makes rustls unable to auto-select one and panic with
+# "no process-level CryptoProvider available" at the first TLS call.
+default = ["tls-ring"]
+tls-ring = ["tonic/tls-ring"]
+tls-aws-lc = ["tonic/tls-aws-lc"]
 
 [dependencies]
-ssi-dids-core = "0.1.3"
-tonic = { version = "0.12.3", default-features = false, features = [
+ssi-dids-core = "0.3.1"
+tonic = { version = "0.14.6", default-features = false, features = [
     "codegen",
-    "prost",
     "channel",
-    "tls",
-    "tls-roots",
+    "tls-native-roots",
     "tls-webpki-roots"
 ] }
-prost = { version = "0.13.3", default-features = false }
-prost-types = "0.13.3"
+tonic-prost = "0.14.6"
+prost = { version = "0.14.4", default-features = false }
+prost-types = "0.14.4"
 chrono = { version = "0.4.39", default-features = false, features = ["now"] }
 url = { version = "2.5.4", default-features = false }
 serde = "1.0"
 serde_json = { version = "1.0", features = ["arbitrary_precision"] }
-thiserror = "1.0.40"
+thiserror = "2.0.17"
 tokio = "1.42.0"
 
 [dev-dependencies]

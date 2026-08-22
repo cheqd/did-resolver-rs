@@ -98,13 +98,13 @@ impl DidCheqdParser {
         }
 
         // If the query contains an explicit `versionId`, it takes precedence.
-        if let Some(ref qmap) = query {
-            if let Some(v) = qmap.get("versionId") {
-                version = Some(v.clone());
-            }
+        if let Some(ref qmap) = query
+            && let Some(v) = qmap.get("versionId")
+        {
+            version = Some(v.clone());
         }
 
-        let did = format!("did:cheqd:{}:{}", namespace, id);
+        let did = format!("did:cheqd:{namespace}:{id}");
 
         Ok(DidCheqdParsed {
             did,

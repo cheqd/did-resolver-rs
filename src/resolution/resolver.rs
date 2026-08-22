@@ -168,10 +168,10 @@ impl DidCheqdResolver {
         let network = parsed_did.namespace.as_str();
         let mut client = self.client_for_network(network).await?;
 
-        if parsed_did.version.is_some() {
+        if let Some(version) = parsed_did.version {
             let request = tonic::Request::new(QueryDidDocVersionRequest {
                 id: parsed_did.did.to_string(),
-                version: parsed_did.version.unwrap(),
+                version,
             });
             let response = client
                 .did
@@ -222,12 +222,12 @@ impl DidCheqdResolver {
         let did_id = parsed_did.id.as_str();
 
         // If parser injected a resourceId (from a path like /resources/<id>), resolve by id.
-        if let Some(ref qmap) = parsed_did.query {
-            if let Some(resource_id) = qmap.get("resourceId") {
-                return self
-                    .resolve_resource_by_id(did_id, resource_id.as_str(), network)
-                    .await;
-            }
+        if let Some(ref qmap) = parsed_did.query
+            && let Some(resource_id) = qmap.get("resourceId")
+        {
+            return self
+                .resolve_resource_by_id(did_id, resource_id.as_str(), network)
+                .await;
         }
 
         // Otherwise, if query parameters indicate name+type lookup, perform that
@@ -495,7 +495,7 @@ mod unit_tests {
         let res = resolver
             .query_did_doc_by_str(&did, DidCheqdParser::parse(&did).unwrap())
             .await;
-        println!("res: {:#?}", res);
+        println!("res: {res:#?}");
         assert!(res.is_ok());
     }
 
